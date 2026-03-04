@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>MiniMini Weather Station</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 2rem; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+        h1 { color: #1a73e8; font-size: 1.5rem; }
+        .search-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; outline: none; }
+        button { padding: 10px 15px; background: #1a73e8; color: white; border: none; border-radius: 8px; cursor: pointer; }
+        button:hover { background: #1557b0; }
+        #result { margin-top: 20px; display: none; }
+        .temp { font-size: 3rem; font-weight: bold; margin: 10px 0; color: #333; }
+        .desc { color: #666; font-size: 1.1rem; }
+        .details { display: flex; justify-content: space-around; margin-top: 20px; font-size: 0.9rem; color: #888; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>🌍 날씨 검색기</h1>
+    <div class="search-box">
+        <input type="text" id="cityInput" placeholder="도시 이름을 입력하세요 (영문)">
+        <button onclick="getWeather()">검색</button>
+    </div>
+
+    <div id="result">
+        <h2 id="cityName">Seoul</h2>
+        <div class="temp"><span id="temp">0</span>°C</div>
+        <div class="desc" id="description">맑음</div>
+        <div class="details">
+            <div>💧 습도: <span id="humidity">0</span>%</div>
+            <div>🌬️ 풍속: <span id="wind">0</span>m/s</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function getWeather() {
+        const city = document.getElementById('cityInput').value;
+        const resultDiv = document.getElementById('result');
+
+        if(!city) { alert("도시를 입력해주세요!"); return; }
+
+        try {
+            // 형님이 만든 스프링 컨트롤러 주소로 요청을 보냅니다.
+            const response = await fetch(`/api/weather?city=${city}`);
+            const data = await response.json();
+
+            if(response.ok) {
+                document.getElementById('cityName').innerText = data.name;
+                document.getElementById('temp').innerText = Math.round(data.main.temp);
+                document.getElementById('description').innerText = data.weather[0].description;
+                document.getElementById('humidity').innerText = data.main.humidity;
+                document.getElementById('wind').innerText = data.wind.speed;
+
+                resultDiv.style.display = 'block';
+            } else {
+                alert("도시를 찾을 수 없습니다.");
+            }
+        } catch (error) {
+            console.error("에러 발생:", error);
+            alert("서버와 통신 중 문제가 발생했습니다.");
+        }
+    }
+</script>
+
+</body>
+</html>
